@@ -1069,11 +1069,15 @@ class MainWindow(QMainWindow):
         lv.addStretch(1)
         self._loading_label = QLabel("Detecting monitors via ddcutil…")
         self._loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        bar = QProgressBar()
-        bar.setRange(0, 0)
-        bar.setFixedWidth(240)
+        self._loading_bar = QProgressBar()
+        self._loading_bar.setRange(0, 0)
+        self._loading_bar.setFixedWidth(240)
+        self._retry_btn = QPushButton("Retry detection")
+        self._retry_btn.setVisible(False)
+        self._retry_btn.clicked.connect(self._retry_detection)
         lv.addWidget(self._loading_label)
-        lv.addWidget(bar, alignment=Qt.AlignmentFlag.AlignCenter)
+        lv.addWidget(self._loading_bar, alignment=Qt.AlignmentFlag.AlignCenter)
+        lv.addWidget(self._retry_btn, alignment=Qt.AlignmentFlag.AlignCenter)
         lv.addStretch(1)
         self.setCentralWidget(self._loading)
 
@@ -1244,6 +1248,17 @@ class MainWindow(QMainWindow):
         worker.signals.error.connect(self._on_detect_error)
         self.pool.start(worker)
 
+    def _retry_detection(self):
+        """Re-run detection after a failure (e.g. once i2c-dev is loaded), without
+        needing to restart the app. Restores the loading screen as the central
+        widget in case an error screen replaced it."""
+        self.setCentralWidget(self._loading)
+        self._retry_btn.setVisible(False)
+        self._loading_bar.setVisible(True)
+        self._loading_label.setText("Detecting monitors via ddcutil…")
+        self.statusBar().showMessage("Re-detecting…")
+        self.start_detection()
+
     @staticmethod
     def _collect_snapshot():
         snapshots = []
@@ -1278,9 +1293,12 @@ class MainWindow(QMainWindow):
             self._loading_label.setText(
                 "No supported monitors found.\n\n"
                 "Only directly-attached DisplayPort / HDMI / USB-C DP-Alt panels "
-                "are shown.\nCheck that you have permission to use ddcutil "
-                "(i2c-dev / group access)."
+                "are shown.\nOn a fresh PC this usually means the i2c-dev module "
+                "isn't loaded\n(run: sudo modprobe i2c-dev — see the README), or "
+                "DDC/CI is off in the OSD."
             )
+            self._loading_bar.setVisible(False)
+            self._retry_btn.setVisible(True)
             self.statusBar().showMessage("No monitors detected.")
             return
 
@@ -1330,6 +1348,8 @@ class MainWindow(QMainWindow):
 
     def _on_detect_error(self, msg: str):
         self._loading_label.setText(f"Detection failed:\n\n{msg}")
+        self._loading_bar.setVisible(False)
+        self._retry_btn.setVisible(True)
         self.statusBar().showMessage("Detection failed.")
 
     # -- applying a setting --------------------------------------------------
