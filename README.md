@@ -143,10 +143,19 @@ breadth: **per-model profiles** for wider ROG XG/PG coverage, and optional extra
 
 ## Contributing / reporting
 
-To help add a monitor: send `ddcutil detect` output and your model. Because ASUS rejects
-the capabilities string, adding a model reliably needs **hands-on tracing** — you change
-a setting in the OSD and report the value the app reads, so mappings can be built and
-verified. A feature can't be safely added without that.
+To help add a monitor, two **read-only** helper scripts are included (neither writes to the
+monitor — the only changes are the ones *you* make in the OSD):
+
+- **`./asus-probe.sh`** — captures your monitor's identity, capability string, and full VCP
+  code range to a timestamped `.txt`. Run it (ideally over **DisplayPort** — ASUS panels
+  answer the capability string there but reject it on HDMI) and send the file back.
+- **`./asus-diff.sh`** — a toggle-diff tracer for mapping each feature's opcode/values. Run
+  **`./asus-diff.sh --guide`** for a step-by-step checklist: you set a value in the OSD, run a
+  labelled snapshot, and the printed diff is the opcode + value for that setting.
+
+Because ASUS rejects the capabilities string over HDMI, adding a model reliably still needs
+this **hands-on tracing** — a feature can't be safely added without it. Also include your
+model and `ddcutil detect` output.
 
 ## Development note
 
