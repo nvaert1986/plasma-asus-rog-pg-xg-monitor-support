@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Plasma ASUS Monitor Support
+GenericName=Monitor Control
+Comment=Control ASUS monitor settings over DDC/CI
+Icon=monitor
+Exec=python3 /home/nvanaert/Projects/plasma-asus-monitor-support/main.py
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=monitor;display;brightness;ddc;asus;rog;
+StartupNotify=true
+StartupWMClass=plasma-asus-monitor-support
