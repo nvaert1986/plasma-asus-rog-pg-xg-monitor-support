@@ -10,6 +10,20 @@ It talks to the monitor the same way ASUS's own *DisplayWidgetCenter* does on Wi
 
 ---
 
+> ### ℹ️ First run says "no monitors found"?
+> This is almost always because the **`i2c-dev` kernel module isn't loaded yet** — common
+> on a fresh PC. Your monitor still displays fine (that's the GPU), but DDC/CI control needs
+> `/dev/i2c-*`. Fix it with:
+> ```bash
+> sudo modprobe i2c-dev
+> echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf   # load it on every boot
+> sudo usermod -aG i2c "$USER"                               # then log out / back in
+> ```
+> Then press **Retry detection** in the app (or restart it). See *Installation* below for the
+> full setup. Also make sure **DDC/CI is enabled in the monitor's OSD**.
+
+---
+
 > # ❗ USE AT YOUR OWN RISK
 > **This software talks directly to your monitor hardware over DDC/CI. It is
 > provided "as is", with NO WARRANTY of any kind. The author is NOT responsible
